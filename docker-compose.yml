@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  detector-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: industrial-defect-detector:latest
+    container_name: defect-detection-service
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist models and generated outputs on the host
+      - ./models:/app/models
+      - ./outputs:/app/outputs
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - CLASSIFIER_PATH=models/classifier/best.pth
+      - DETECTOR_PATH=models/detector/best.pt
+      - CLASSIFIER_CONF_THRESHOLD=0.5
+      - DETECTOR_CONF_THRESHOLD=0.25
+      - IOU_THRESHOLD=0.45
+      - OUTPUT_DIR=outputs/gradcam/
+    restart: unless-stopped
